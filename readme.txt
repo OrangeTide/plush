@@ -103,16 +103,52 @@ III. FILES IN THIS ARCHIVE
 	PL_DEFS.H		Additional defines/config
 	PL_TYPES.H		Complex types definitions
 	PUTFACE.H		Utility header for pf_*.c
-	MAKEFILE.LSH		Linux makefile
-	MAKEFILE.WC		Watcom C 10.5 Makefile
-	MAKEFILE.DJ		DJGPP v2 Makefile
+	Makefile		Portable makefile (POSIX make)
+	Makefile.wat		Open Watcom makefile (DOS/32, wmake)
+	tests/smoke.c		Headless smoke test
 	LICENSE.TXT		Licensing info
 	README.TXT		This file
 
 IV. INSTALLATION/COMPILATION
-  Look/modify the appropriate makefile, or create a project with all the
-.c files in it. pl_conf.h and pl_defs.h have some defines that should be
-editted for your platform.
+  Two makefiles are provided.
+
+  Makefile is a portable makefile for POSIX make. It also works unmodified
+with GNU make and BSD make. It builds the static library libplush.a.
+Targets:
+
+    make            build libplush.a (default)
+    make test       build and run the headless smoke test
+    make install    install the library and public headers under PREFIX
+    make uninstall  remove the installed files
+    make clean      remove build products
+
+  Override variables on the command line as needed, for example:
+
+    make CC=clang CFLAGS="-O2 -g"
+    make PREFIX=/usr/local install
+    make DESTDIR=/tmp/stage install
+
+  install copies libplush.a to $(PREFIX)/lib and the public headers
+(plush.h, pl_conf.h, pl_defs.h, pl_types.h) to $(PREFIX)/include. PREFIX
+defaults to /usr/local, and DESTDIR prepends a staging directory.
+
+  Makefile.wat is an Open Watcom makefile for a 32-bit protected-mode DOS
+build. Build it with wmake and the Open Watcom tools (wcc386, wlib,
+wlink):
+
+    wmake -f Makefile.wat         build plush.lib (default)
+    wmake -f Makefile.wat test    build and run the smoke test
+    wmake -f Makefile.wat clean   remove build products
+
+  It links the test against the DOS/4G extender. It builds on a DOS host
+and when cross-building from another host, for example an Open Watcom
+install on Linux. Running the test needs a DOS environment with dos4gw.exe
+reachable, so on a cross host run tests/smoke.exe under a DOS emulator. The
+16-bit DOS model will not build, because one array in render.c is larger
+than 64 KB and only fits the flat 386 model.
+
+  You can also create a project with all the .c files in it. pl_conf.h and
+pl_defs.h have some defines that should be editted for your platform.
 
 V. NOTES
   For some platforms (i.e. DOS), in your startup code you *must* disable
