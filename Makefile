@@ -19,6 +19,10 @@ CPPFLAGS =
 LDFLAGS =
 LDLIBS  = -lm
 
+# Optional wrapper for running the test binary, for example RUNNER=qemu-m68k
+# to run a cross-compiled binary under an emulator. Empty means run directly.
+RUNNER =
+
 # Installation layout
 PREFIX     = /usr/local
 LIBDIR     = $(PREFIX)/lib
@@ -59,7 +63,7 @@ $(LIB): $(OBJ)
 
 # Build and run the test suite.
 test check: $(TEST_BIN)
-	./$(TEST_BIN)
+	$(RUNNER) ./$(TEST_BIN)
 
 $(TEST_BIN): $(TEST_SRC) $(LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I. $(TEST_SRC) -o $(TEST_BIN) \

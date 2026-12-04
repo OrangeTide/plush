@@ -60,6 +60,30 @@ jobs:
           path: libplush.a
           retention-days: 7
 
+  big-endian-m68k:
+    name: Big-endian (m68k under QEMU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install m68k cross toolchain and QEMU
+        run: sudo apt-get update && sudo apt-get install -y gcc-m68k-linux-gnu qemu-user
+
+      - name: Build big-endian and run the test under QEMU
+        run: |
+          make \
+            CC=m68k-linux-gnu-gcc \
+            AR=m68k-linux-gnu-ar \
+            RANLIB=m68k-linux-gnu-ranlib \
+            CFLAGS="-O2 -static" \
+            LDFLAGS="-static" \
+            RUNNER=qemu-m68k \
+            test
+
+      - name: Confirm the binary is big-endian m68k
+        run: file tests/smoke
+
   dos32-watcom:
     name: DOS/32 (Open Watcom)
     runs-on: ubuntu-latest
