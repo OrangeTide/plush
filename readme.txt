@@ -76,6 +76,15 @@ II. FEATURES
     Easy to use, cross-platform API
     Architecture that makes it simple to add new rasterizers
 
+  This source release has been modernized for current toolchains. It builds
+  warning-free under -Wall -Wextra and its test suite passes on:
+    Linux x86-64, Linux aarch64, macOS arm64  (gcc and clang, 64-bit LP64)
+    Linux x86-32                              (32-bit ILP32)
+    Linux m68k, big-endian                    (under QEMU user-mode)
+    DOS/32 protected mode                     (Open Watcom wcc386)
+  These targets run in continuous integration. See PORTING.md for the
+  portability assumptions the code relies on.
+
 III. FILES IN THIS ARCHIVE
 	Name                    Description
 	----                    -----------
@@ -105,7 +114,9 @@ III. FILES IN THIS ARCHIVE
 	PUTFACE.H		Utility header for pf_*.c
 	Makefile		Portable makefile (POSIX make)
 	Makefile.wat		Open Watcom makefile (DOS/32, wmake)
-	tests/smoke.c		Headless smoke test
+	tests/smoke.c		Headless render smoke test
+	tests/readers.c		3DS/PCX reader round-trip test
+	PORTING.md		Portability assumptions and notes
 	LICENSE.TXT		Licensing info
 	README.TXT		This file
 
@@ -117,7 +128,7 @@ with GNU make and BSD make. It builds the static library libplush.a.
 Targets:
 
     make            build libplush.a (default)
-    make test       build and run the headless smoke test
+    make test       build and run the test suite
     make install    install the library and public headers under PREFIX
     make uninstall  remove the installed files
     make clean      remove build products
@@ -147,8 +158,11 @@ reachable, so on a cross host run tests/smoke.exe under a DOS emulator. The
 16-bit DOS model will not build, because one array in render.c is larger
 than 64 KB and only fits the flat 386 model.
 
-  You can also create a project with all the .c files in it. pl_conf.h and
-pl_defs.h have some defines that should be editted for your platform.
+  You can also create a project with all the .c files in it. The integer
+types in pl_conf.h now size themselves from <stdint.h>, so no manual edits
+are needed for a new platform. pl_conf.h and pl_defs.h still hold a few
+feature defines you may want to review. See PORTING.md before porting to an
+unusual target.
 
 V. NOTES
   For some platforms (i.e. DOS), in your startup code you *must* disable
