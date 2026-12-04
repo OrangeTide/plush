@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-x86-32:
+    name: Linux x86-32 (gcc -m32)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install 32-bit toolchain
+        run: sudo apt-get update && sudo apt-get install -y gcc-multilib
+
+      - name: Build and test
+        run: make CFLAGS="-O2 -Wall -m32" test
+
+      - name: Confirm the library is 32-bit
+        run: file libplush.a
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: libplush-linux-x86-32
+          path: libplush.a
+          retention-days: 7
+
+  dos32-watcom:
+    name: DOS/32 (Open Watcom)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Open Watcom
+        uses: open-watcom/setup-watcom@v1
+        with:
+          version: "2.0-64"
+          target: "dos"
+
+      - name: Build library and test executable
+        run: |
+          # binw holds wstub.exe, the real-mode stub wlink binds for dos4g.
+          export PATH="$WATCOM/binw:$PATH"
+          wmake -f Makefile.wat test
+
+      - name: Confirm the test is a DOS/4G executable
+        run: file tests/smoke.exe
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: plush-dos32-watcom
+          path: |
+            plush.lib
+            tests/smoke.exe
+          retention-days: 7
