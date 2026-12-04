@@ -110,7 +110,7 @@ void plPF_TransF(pl_Cam *cam, pl_Face *TriFace) {
           zbuf++;
           ZL += dZL;
         } while (--XL2);
-      else do *gmem++ = remap[lookuptable[*gmem]]; while (--XL2);
+      else do { *gmem = remap[lookuptable[*gmem]]; gmem++; } while (--XL2);
       gmem -= XL1;
       zbuf -= XL1;
     }
@@ -246,7 +246,7 @@ void plPF_TransG(pl_Cam *cam, pl_Face *TriFace) {
           if (CL >= maxColor) av=maxColorNonShift;
           else if (CL > 0) av=CL>>16;
           else av=0;
-          *gmem++ = remap[av + lookuptable[*gmem]];
+          *gmem = remap[av + lookuptable[*gmem]]; gmem++;
           CL += dCL;
         } while (--XL2);
       gmem -= XL1;

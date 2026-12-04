@@ -89,7 +89,7 @@ static pl_uInt _plOptimizeImage(pl_uChar *pal, pl_uChar *data, pl_uInt32 len) {
 	  remap[lastused] = (pl_uChar) firstunused;
   }
   x = len;
-  while (x--) *data++ = remap[(pl_uInt) *data];
+  while (x--) { *data = remap[(pl_uInt) *data]; data++; }
   return (lastused+1);
 }
 

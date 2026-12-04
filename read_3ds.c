@@ -68,10 +68,10 @@ pl_Obj *plRead3DSObj(char *fn, pl_Mat *m) {
 }
 
 static pl_Float _pl3DSReadFloat(FILE *f) {
-  pl_uInt32 *i;
+  pl_uInt32 bits;
   pl_IEEEFloat32 c;
-  i = (pl_uInt32 *) &c;
-  *i = _pl3DSReadDWord(f);
+  bits = _pl3DSReadDWord(f);     /* IEEE bit pattern, assembled endian-neutral */
+  memcpy(&c, &bits, sizeof(c));  /* copy bits without aliasing a float as int */
   return ((pl_Float) c);
 }
 
@@ -125,9 +125,9 @@ static void _pl3DSTriMeshReader(FILE *f, pl_uInt32 p) {
   i = obj->NumFaces;
   face = obj->Faces;
   while (i--) {
-    face->Vertices[0] = obj->Vertices + (pl_uInt32) face->Vertices[0];
-    face->Vertices[1] = obj->Vertices + (pl_uInt32) face->Vertices[1];
-    face->Vertices[2] = obj->Vertices + (pl_uInt32) face->Vertices[2];
+    face->Vertices[0] = obj->Vertices + (uintptr_t) face->Vertices[0];
+    face->Vertices[1] = obj->Vertices + (uintptr_t) face->Vertices[1];
+    face->Vertices[2] = obj->Vertices + (uintptr_t) face->Vertices[2];
     face->MappingU[0] = face->Vertices[0]->xformedx;
     face->MappingV[0] = face->Vertices[0]->xformedy;
     face->MappingU[1] = face->Vertices[1]->xformedx;
@@ -176,9 +176,9 @@ static void _pl3DSFaceListReader(FILE *f, pl_uInt32 p) {
     c[2] = _pl3DSReadWord(f);
     flags = _pl3DSReadWord(f);
     if (feof(f)) return;
-    face->Vertices[0] = (pl_Vertex *) (c[0]&0x0000FFFF);
-    face->Vertices[1] = (pl_Vertex *) (c[1]&0x0000FFFF);
-    face->Vertices[2] = (pl_Vertex *) (c[2]&0x0000FFFF);
+    face->Vertices[0] = (pl_Vertex *) (uintptr_t) (c[0]&0x0000FFFF);
+    face->Vertices[1] = (pl_Vertex *) (uintptr_t) (c[1]&0x0000FFFF);
+    face->Vertices[2] = (pl_Vertex *) (uintptr_t) (c[2]&0x0000FFFF);
     face->Material = _m;
     face++;
   }
@@ -214,7 +214,7 @@ static void MapListReader(FILE *f, pl_uInt32 p) {
 
 static pl_sInt16 _pl3DSFindChunk(pl_uInt16 id) {
   pl_sInt16 i;
-  for (i = 0; i < sizeof(_pl3DSChunkNames)/sizeof(_pl3DSChunkNames[0]); i++)
+  for (i = 0; i < (pl_sInt16)(sizeof(_pl3DSChunkNames)/sizeof(_pl3DSChunkNames[0])); i++)
     if (id == _pl3DSChunkNames[i].id) return i;
   return -1;
 }
