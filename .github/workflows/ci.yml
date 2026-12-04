@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Set up Open Watcom
-        uses: open-watcom/setup-watcom@v1
+        uses: open-watcom/setup-watcom@f0c24a936512429598af01e37fb4a96e8faece74 # v1
         with:
           version: "2.0-64"
           target: "dos"
