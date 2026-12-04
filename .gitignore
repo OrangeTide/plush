@@ -12,3 +12,4 @@
 
 # test binaries
 /tests/smoke
+/tests/readers

@@ -45,9 +45,10 @@ OBJ = cam.o clip.o light.o make.o mat.o math.o obj.o \
 # Public headers that get installed.
 HEADERS = plush.h pl_conf.h pl_defs.h pl_types.h
 
-# Test program
-TEST_SRC = tests/smoke.c
-TEST_BIN = tests/smoke
+# Test programs
+SMOKE_BIN   = tests/smoke
+READERS_BIN = tests/readers
+TEST_BINS   = $(SMOKE_BIN) $(READERS_BIN)
 
 .SUFFIXES:
 .SUFFIXES: .c .o
@@ -62,11 +63,16 @@ $(LIB): $(OBJ)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
 # Build and run the test suite.
-test check: $(TEST_BIN)
-	$(RUNNER) ./$(TEST_BIN)
+test check: $(TEST_BINS)
+	$(RUNNER) ./$(SMOKE_BIN)
+	$(RUNNER) ./$(READERS_BIN)
 
-$(TEST_BIN): $(TEST_SRC) $(LIB)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -I. $(TEST_SRC) -o $(TEST_BIN) \
+$(SMOKE_BIN): tests/smoke.c $(LIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I. tests/smoke.c -o $(SMOKE_BIN) \
+	    $(LDFLAGS) $(LIB) $(LDLIBS)
+
+$(READERS_BIN): tests/readers.c $(LIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I. tests/readers.c -o $(READERS_BIN) \
 	    $(LDFLAGS) $(LIB) $(LDLIBS)
 
 # Install the static library and public headers under PREFIX.
@@ -85,6 +91,6 @@ uninstall:
 	done
 
 clean:
-	rm -f $(OBJ) $(LIB) $(TEST_BIN)
+	rm -f $(OBJ) $(LIB) $(TEST_BINS)
 
 .PHONY: all test check install uninstall clean
