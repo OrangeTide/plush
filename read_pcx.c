@@ -118,9 +118,9 @@ static pl_sInt _plReadPCX(char *filename, pl_uInt16 *width, pl_uInt16 *height,
   do {
     int xpos = 0;
     do {
-      char c = fgetc(fp);
+      int c = fgetc(fp);
       if ((c & 192) == 192) {
-        char oc = fgetc(fp);
+        int oc = fgetc(fp);
         c &= ~192;
         do {
           *(data2++) = oc;

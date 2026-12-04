@@ -7,6 +7,8 @@
 #ifndef _PL_CONF_H_
 #define _PL_CONF_H_
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -28,10 +30,10 @@ approximately 8*PL_MAX_TRIANGLES bytes of memory. i.e. the default of
 typedef float pl_ZBuffer;              /* z-buffer type (must be float) */
 typedef float pl_Float;                /* General floating point */
 typedef float pl_IEEEFloat32;          /* IEEE 32 bit floating point */
-typedef signed long int pl_sInt32;     /* signed 32 bit integer */
-typedef unsigned long int pl_uInt32;   /* unsigned 32 bit integer */
-typedef signed short int pl_sInt16;    /* signed 16 bit integer */
-typedef unsigned short int pl_uInt16;  /* unsigned 16 bit integer */
+typedef int32_t pl_sInt32;             /* signed 32 bit integer */
+typedef uint32_t pl_uInt32;            /* unsigned 32 bit integer */
+typedef int16_t pl_sInt16;             /* signed 16 bit integer */
+typedef uint16_t pl_uInt16;            /* unsigned 16 bit integer */
 typedef signed int pl_sInt;            /* signed optimal integer */
 typedef unsigned int pl_uInt;          /* unsigned optimal integer */
 typedef int pl_Bool;                   /* boolean */

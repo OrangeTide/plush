@@ -24,6 +24,8 @@ Copyright (c) 1996-2000, Justin Frankel
 
 #include "plush.h"
 
+#include <inttypes.h>
+
 pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
   FILE *jawfile;
   pl_Obj *obj;
@@ -56,7 +58,7 @@ pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
   i = 0;
   while (fgets(line, 256, jawfile) != NULL) if (strstr(line, "tri") != NULL) {
     pl_uInt32 a,b,c;
-    sscanf(line, "tri %ld, %ld, %ld", &a, &b, &c);
+    sscanf(line, "tri %" SCNu32 ", %" SCNu32 ", %" SCNu32, &a, &b, &c);
     obj->Faces[i].Vertices[0] = obj->Vertices + a;
     obj->Faces[i].Vertices[1] = obj->Vertices + c;
     obj->Faces[i].Vertices[2] = obj->Vertices + b;

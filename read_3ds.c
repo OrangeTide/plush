@@ -104,7 +104,7 @@ static void _pl3DSRGBBReader(FILE *f, pl_uInt32 p) {
 }
 
 static void _pl3DSASCIIZReader(FILE *f, pl_uInt32 p, char *as) {
-  char c;
+  int c;
   if (!as) while ((c = fgetc(f)) != EOF && c != '\0');
   else {
     while ((c = fgetc(f)) != EOF && c != '\0') *as++ = c;
