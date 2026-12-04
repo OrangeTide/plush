@@ -137,7 +137,9 @@ static pl_sInt _plReadPCX(char *filename, pl_uInt16 *width, pl_uInt16 *height,
   if (fgetc(fp) != 12) { fclose(fp); free(*data); return -6; }
   *pal = (pl_uChar *) malloc(768);
   if (!*pal) { fclose(fp); free(*data); return -7; }
-  fread(*pal,3,256,fp);
+  if (fread(*pal,3,256,fp) != 256) {
+    fclose(fp); free(*data); free(*pal); return -8;
+  }
   fclose(fp);
   return 0;
 }

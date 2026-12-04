@@ -20,35 +20,35 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   pl_sInt32 *MappingVertices = 0;
   if (!fp) return 0;
 
-  fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
-  if (memcmp("Caligari",temp_string,8)) { fclose(fp); return 0; }
+  if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp) ||
+      memcmp("Caligari",temp_string,8)) { fclose(fp); return 0; }
 
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("Transform",temp_string,9));
   if (feof(fp)) { fclose(fp); return 0; }
-  fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+  if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   sscanf(temp_string,"%f %f %f %f",
    &TransMatrix[0][0],&TransMatrix[0][1],&TransMatrix[0][2],&TransMatrix[0][3]);
-  fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+  if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   sscanf(temp_string,"%f %f %f %f",
    &TransMatrix[1][0],&TransMatrix[1][1],&TransMatrix[1][2],&TransMatrix[1][3]);
-  fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+  if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   sscanf(temp_string,"%f %f %f %f",
    &TransMatrix[2][0],&TransMatrix[2][1],&TransMatrix[2][2],&TransMatrix[2][3]);
-  fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+  if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   sscanf(temp_string,"%f %f %f %f",
    &TransMatrix[3][0],&TransMatrix[3][1],&TransMatrix[3][2],&TransMatrix[3][3]);
 
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("World Vertices",temp_string,12));
   if (feof(fp) ||  sscanf(temp_string,"World Vertices %ld",&numVertices) != 1)
     { fclose(fp); return 0; }
 
   rewind(fp);
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("Texture Vertices",temp_string,16));
   if (feof(fp) ||
       sscanf(temp_string,"Texture Vertices %ld",&numMappingVertices) != 1) {
@@ -57,31 +57,30 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
 
   rewind(fp);
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("Faces",temp_string,5));
   if (feof(fp) || sscanf(temp_string,"Faces %ld",&numFaces) != 1) {
     fclose(fp); return 0;
   }
   for (x = numFaces; x; x--) {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
-    if (feof(fp) || sscanf(temp_string+4," verts %ld",&i) != 1 || i < 3) {
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp) || feof(fp) ||
+        sscanf(temp_string+4," verts %ld",&i) != 1 || i < 3) {
       fclose(fp);
       return 0;
     }
     numFaces += i-3;
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   }
   obj = plObjCreate(numVertices,numFaces);
   if (!obj) { fclose(fp); return 0; }
   rewind(fp);
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("World Vertices",temp_string,12));
   if (feof(fp)) { plObjDelete(obj); fclose(fp); return 0; }
   for (x = 0; x < numVertices; x ++) {
     float xp, yp, zp;
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
-    if (feof(fp) ||
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp) || feof(fp) ||
         sscanf(temp_string,"%f %f %f", &xp, &yp, &zp) != 3) {
       plObjDelete(obj); fclose(fp); return 0;
     }
@@ -94,7 +93,7 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   }
   rewind(fp);
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("Texture Vertices",temp_string,16));
   if (!feof(fp)) {
     MappingVertices = (pl_sInt32 *)
@@ -102,8 +101,8 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
     if (MappingVertices) {
       for (x = 0; x < numMappingVertices; x ++) {
         float p1, p2;
-        fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
-        if (feof(fp) || sscanf(temp_string,"%f %f", &p1, &p2) != 2) {
+        if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp) || feof(fp) ||
+            sscanf(temp_string,"%f %f", &p1, &p2) != 2) {
           free(MappingVertices); plObjDelete(obj); fclose(fp); return 0;
         }
         MappingVertices[x*2] = (pl_sInt32) (p1*65536.0);
@@ -113,16 +112,22 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   }
   rewind(fp);
   do {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) break;
   } while (!feof(fp) && memcmp("Faces",temp_string,5));
   if (feof(fp)) {
     if (MappingVertices) free(MappingVertices);
     plObjDelete(obj); fclose(fp); return 0;
   }
   for (x = 0; x < numFaces; x ++) {
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) {
+      if (MappingVertices) free(MappingVertices);
+      plObjDelete(obj); fclose(fp); return 0;
+    }
     sscanf(temp_string+4," verts %ld",&i);
-    fgets(temp_string,PL_COB_MAX_LINELENGTH,fp);
+    if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) {
+      if (MappingVertices) free(MappingVertices);
+      plObjDelete(obj); fclose(fp); return 0;
+    }
     if (i == 3) {
       if (feof(fp) || sscanf(temp_string,"<%ld,%ld> <%ld,%ld> <%ld,%ld>",
                              &p3,&m3,&p2,&m2,&p1,&m1) != 6) {

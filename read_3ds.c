@@ -93,18 +93,22 @@ static pl_uInt16 _pl3DSReadWord(FILE *f) {
 
 static void _pl3DSRGBFReader(FILE *f, pl_uInt32 p) {
   pl_Float c[3];
+  (void) p;
   c[0] = _pl3DSReadFloat(f);
   c[1] = _pl3DSReadFloat(f);
   c[2] = _pl3DSReadFloat(f);
+  (void) c;
 }
 
 static void _pl3DSRGBBReader(FILE *f, pl_uInt32 p) {
   unsigned char c[3];
+  (void) p;
   if (fread(&c, sizeof(c), 1, f) != 1) return;
 }
 
 static void _pl3DSASCIIZReader(FILE *f, pl_uInt32 p, char *as) {
   int c;
+  (void) p;
   if (!as) while ((c = fgetc(f)) != EOF && c != '\0');
   else {
     while ((c = fgetc(f)) != EOF && c != '\0') *as++ = c;
@@ -149,6 +153,7 @@ static void _pl3DSTriMeshReader(FILE *f, pl_uInt32 p) {
 static void _pl3DSVertListReader(FILE *f, pl_uInt32 p) {
   pl_uInt16 nv;
   pl_Vertex *v;
+  (void) p;
   nv = _pl3DSReadWord(f);
   obj->NumVertices = nv;
   v = obj->Vertices = (pl_Vertex *) calloc(sizeof(pl_Vertex)*nv,1);
@@ -164,7 +169,6 @@ static void _pl3DSVertListReader(FILE *f, pl_uInt32 p) {
 static void _pl3DSFaceListReader(FILE *f, pl_uInt32 p) {
   pl_uInt16 nv;
   pl_uInt16 c[3];
-  pl_uInt16 flags;
   pl_Face *face;
 
   nv = _pl3DSReadWord(f);
@@ -174,7 +178,7 @@ static void _pl3DSFaceListReader(FILE *f, pl_uInt32 p) {
     c[0] = _pl3DSReadWord(f);
     c[1] = _pl3DSReadWord(f);
     c[2] = _pl3DSReadWord(f);
-    flags = _pl3DSReadWord(f);
+    _pl3DSReadWord(f);           /* flags word, consumed but unused */
     if (feof(f)) return;
     face->Vertices[0] = (pl_Vertex *) (uintptr_t) (c[0]&0x0000FFFF);
     face->Vertices[1] = (pl_Vertex *) (uintptr_t) (c[1]&0x0000FFFF);
@@ -186,13 +190,13 @@ static void _pl3DSFaceListReader(FILE *f, pl_uInt32 p) {
 }
 
 static void _pl3DSFaceMatReader(FILE *f, pl_uInt32 p) {
-  pl_uInt16 n, nf;
+  pl_uInt16 n;
 
   _pl3DSASCIIZReader(f, p,0);
 
   n = _pl3DSReadWord(f);
   while (n--) {
-    nf = _pl3DSReadWord(f);
+    _pl3DSReadWord(f);          /* face index, consumed but unused */
   }
 }
 
@@ -200,6 +204,7 @@ static void MapListReader(FILE *f, pl_uInt32 p) {
   pl_uInt16 nv;
   pl_Float c[2];
   pl_Vertex *v;
+  (void) p;
   nv = _pl3DSReadWord(f);
   v = obj->Vertices;
   if (nv == obj->NumVertices) while (nv--) {

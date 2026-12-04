@@ -34,15 +34,18 @@ pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
   char line[256];
   pl_uInt32 total_points = 0, total_polys = 0;
   if ((jawfile = fopen(filename, "r")) == NULL) return 0;
-  fgets(line, 256, jawfile); /* Ignores lightsource info */
+  /* Ignores lightsource info */
+  if (fgets(line, 256, jawfile) == NULL) { fclose(jawfile); return 0; }
   while (fgets(line, 256, jawfile) != NULL)
     if (strstr(line, ":") != NULL) total_points++;
 
-  rewind(jawfile); fgets(line, 256, jawfile);
+  rewind(jawfile);
+  if (fgets(line, 256, jawfile) == NULL) { fclose(jawfile); return 0; }
   while (fgets(line, 256, jawfile) != NULL)
     if (strstr(line, "tri") != NULL) total_polys++;
 
-  rewind(jawfile); fgets(line, 256, jawfile);
+  rewind(jawfile);
+  if (fgets(line, 256, jawfile) == NULL) { fclose(jawfile); return 0; }
   obj = plObjCreate(total_points,total_polys);
 
   i = 0;
@@ -54,7 +57,8 @@ pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
     obj->Vertices[i].z = (pl_Float) z;
     i++;
   }
-  rewind(jawfile); fgets(line, 256, jawfile);
+  rewind(jawfile);
+  if (fgets(line, 256, jawfile) == NULL) { plObjDelete(obj); fclose(jawfile); return 0; }
   i = 0;
   while (fgets(line, 256, jawfile) != NULL) if (strstr(line, "tri") != NULL) {
     pl_uInt32 a,b,c;

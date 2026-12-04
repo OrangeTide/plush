@@ -189,7 +189,8 @@ pl_Obj *plMakeCylinder(pl_Float r, pl_Float h, pl_uInt divr, pl_Bool captop,
   double a, da;
   if (divr < 3) divr = 3;
   o = plObjCreate(divr*2+((divr==3)?0:(captop?1:0)+(capbottom?1:0)),
-                  divr*2+(divr==3 ? (captop ? 1 : 0) + (capbottom ? 1 : 0) :
+                  divr*2+(divr==3 ?
+                  (pl_uInt)((captop ? 1 : 0) + (capbottom ? 1 : 0)) :
                   (captop ? divr : 0) + (capbottom ? divr : 0)));
   if (!o) return 0;
   a = 0.0;

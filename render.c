@@ -277,10 +277,13 @@ static _faceInfo *Base, tmp;
 
 static void _hsort(_faceInfo *base, int nel, int dir) {
   static int i;
-  Base=base-1;
+  /* The heap logic below is 1-based (indices 1..nel). Rather than form the
+     out-of-bounds pointer base-1, keep base itself and subtract 1 at each
+     subscript. */
+  Base=base;
   for (i=nel/2; i>0; i--) _sift_down(i,nel,dir);
   for (i=nel; i>1; ) {
-    tmp = base[0]; base[0] = Base[i]; Base[i] = tmp;
+    tmp = Base[0]; Base[0] = Base[i-1]; Base[i-1] = tmp;
     _sift_down(1,i-=1,dir);
   }
 }
@@ -292,9 +295,9 @@ static void _sift_down(int L, int U, int dir) {
   while (1) {
     c=L+L;
     if (c>U) break;
-    if ( (c < U) && dir^Comp(Base[c+1],Base[c])) c++;
-    if (dir^Comp(Base[L],Base[c])) return;
-    tmp = Base[L]; Base[L] = Base[c]; Base[c] = tmp;
+    if ( (c < U) && dir^Comp(Base[c],Base[c-1])) c++;
+    if (dir^Comp(Base[L-1],Base[c-1])) return;
+    tmp = Base[L-1]; Base[L-1] = Base[c-1]; Base[c-1] = tmp;
     L=c;
   }
 }
