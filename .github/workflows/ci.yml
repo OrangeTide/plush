@@ -15,6 +15,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  portable:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: Linux x86-64 (gcc)
+          - os: ubuntu-24.04-arm
+            name: Linux aarch64 (gcc)
+          - os: macos-14
+            name: macOS arm64 (clang)
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build and test
+        run: make test
+
+      - name: Show the library type
+        run: file libplush.a
+
   linux-x86-32:
     name: Linux x86-32 (gcc -m32)
     runs-on: ubuntu-latest
