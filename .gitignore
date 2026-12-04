@@ -3,5 +3,12 @@
 *.a
 *.swp*
 
+# Open Watcom build products
+*.obj
+*.lib
+*.err
+/tests/smoke.exe
+/tests/smoke.obj
+
 # test binaries
 /tests/smoke
