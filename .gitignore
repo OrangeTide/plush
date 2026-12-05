@@ -21,3 +21,6 @@
 # screenshot generation artifacts
 /shot_*.ppm
 /screenshots
+
+# HARDEN harness build product
+/loaders_h

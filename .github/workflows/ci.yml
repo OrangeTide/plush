@@ -84,6 +84,36 @@ jobs:
       - name: Confirm the binary is big-endian m68k
         run: file tests/smoke
 
+  loader-sanitizers:
+    name: Loader falsifiers (ASan + UBSan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the loader falsifier harness
+        run: |
+          cc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I. \
+            HARDEN/harness/loaders_h.c \
+            read_3ds.c read_cob.c read_jaw.c read_obj.c read_pcx.c obj.c math.c \
+            -o loaders_h -lm
+
+      - name: Run every falsifier (any sanitizer report fails the job)
+        run: |
+          ulimit -s 8192
+          export ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:halt_on_error=1
+          export UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=0
+          tmp="$(mktemp -d)"
+          for m in 3ds-faceidx 3ds-recurse cob-faceidx cob-poly jaw-faceidx pcx-dim; do
+            echo "== $m =="
+            out="$(./loaders_h "$m" "$tmp")"
+            echo "$out"
+            case "$out" in
+              *survived*) ;;
+              *) echo "FAIL: $m did not survive"; exit 1 ;;
+            esac
+          done
+
   dos32-watcom:
     name: DOS/32 (Open Watcom)
     runs-on: ubuntu-latest
