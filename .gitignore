@@ -15,3 +15,7 @@
 /tests/readers
 /tests/loaders
 /tests/golden
+
+# screenshot generation artifacts
+/shot_*.ppm
+/screenshots
