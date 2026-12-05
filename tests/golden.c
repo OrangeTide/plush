@@ -17,8 +17,10 @@
    covered here. Its per-pixel 1/z division is evaluated in 80-bit extended
    precision on x87 (the default for plain -m32) and in single precision
    everywhere else, so the quantized result differs between x87 and
-   SSE/ARM/m68k. The flat, Gouraud, and affine-texture paths do no such
-   per-pixel division and are bit-identical across all of them. See PORTING.md.
+   SSE/ARM/m68k. The flat, Gouraud, affine-texture, and texture+environment
+   paths do no such per-pixel division and are bit-identical across all of
+   them. The env-max scene also guards the texture-environment palette builder
+   (mat.c _plGenerateTextureEnvPalette). See PORTING.md.
 
    Exits 0 if every scene matches its golden, 1 otherwise.
 */
@@ -99,10 +101,10 @@ struct scene {
 };
 
 int main(void) {
-  pl_Mat *flat, *gouraud, *texaff;
-  pl_Mat *materials[4];
+  pl_Mat *flat, *gouraud, *texaff, *envmax;
+  pl_Mat *materials[5];
   pl_Texture *tex;
-  struct scene scenes[3];
+  struct scene scenes[4];
   int i, rc = 0;
 
   tex = plReadPCXTex("tests/models/cube.pcx", 1, 1);
@@ -122,20 +124,33 @@ int main(void) {
   texaff->Texture = tex;
   texaff->PerspectiveCorrect = 0;
 
+  /* Texture + environment combined with PL_TEXENV_MAX. This exercises the
+     texture-environment palette builder (mat.c _plGenerateTextureEnvPalette);
+     a regression in its MAX case changes this scene's hash. Environment
+     coordinates come from the transformed vertex normals, which are posed by
+     the precomputed matrix, so no runtime trig is involved. */
+  envmax = plMatCreate();
+  envmax->Texture = tex;
+  envmax->Environment = tex;
+  envmax->TexEnvMode = PL_TEXENV_MAX;
+  envmax->EnvScaling = 1.0;
+
   materials[0] = flat;
   materials[1] = gouraud;
   materials[2] = texaff;
-  materials[3] = 0;
-  for (i = 0; i < 3; i++) plMatInit(materials[i]);
-  plMatMakeOptPal(palette, 1, 255, materials, 3);
+  materials[3] = envmax;
+  materials[4] = 0;
+  for (i = 0; i < 4; i++) plMatInit(materials[i]);
+  plMatMakeOptPal(palette, 1, 255, materials, 4);
   palette[0] = palette[1] = palette[2] = 0;
-  for (i = 0; i < 3; i++) plMatMapToPal(materials[i], palette, 0, 255);
+  for (i = 0; i < 4; i++) plMatMapToPal(materials[i], palette, 0, 255);
 
   scenes[0].name = "flat";        scenes[0].mat = flat;    scenes[0].golden = 0xa3cc65eb24e214d8ULL;
   scenes[1].name = "gouraud";     scenes[1].mat = gouraud; scenes[1].golden = 0x8ee2259ad76cd325ULL;
-  scenes[2].name = "tex-affine";  scenes[2].mat = texaff;  scenes[2].golden = 0x64a40ff8267718d1ULL;
+  scenes[2].name = "tex-affine";  scenes[2].mat = texaff;  scenes[2].golden = 0xd36e9a9f9c52802bULL;
+  scenes[3].name = "env-max";     scenes[3].mat = envmax;  scenes[3].golden = 0xe23305dd6ac16a06ULL;
 
-  for (i = 0; i < 3; i++) {
+  for (i = 0; i < 4; i++) {
     long drawn = 0;
     unsigned long long h = render_box(scenes[i].mat, &drawn);
     if (drawn <= 0) {
@@ -154,6 +169,7 @@ int main(void) {
   plMatDelete(flat);
   plMatDelete(gouraud);
   plMatDelete(texaff);
+  plMatDelete(envmax);
   plTexDelete(tex);
 
   if (rc) return 1;

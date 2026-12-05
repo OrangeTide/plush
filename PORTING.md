@@ -102,8 +102,8 @@ practical. The geometry is an explicit box (no `sin`/`cos`), it is posed with a
 precomputed rotation matrix rather than a runtime rotation, and the camera has
 no rotation. What remains is `sqrt` (correctly rounded on every IEEE platform)
 and one `tan` for the field of view, whose effect is a sub-pixel global scale.
-The flat, Gouraud, and affine-texture scenes hash identically on x86-64,
-x86-32 (x87), and big-endian m68k.
+The flat, Gouraud, affine-texture, and texture+environment scenes hash
+identically on x86-64, x86-32 (x87), and big-endian m68k.
 
 One path is deliberately left out of the golden: **perspective-correct texture
 mapping** (`Material.PerspectiveCorrect > 0`). It divides by z per pixel, and
