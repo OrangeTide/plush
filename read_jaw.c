@@ -50,7 +50,8 @@ pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
 
   i = 0;
   while (fgets(line, 256, jawfile) != NULL) if (strstr(line, ":") != NULL) {
-    float x, y, z;
+    float x = 0, y = 0, z = 0;
+    if (i >= total_points) break;
     sscanf(line, "%d: %f %f %f",&crap,&x,&y,&z);
     obj->Vertices[i].x = (pl_Float) x;
     obj->Vertices[i].y = (pl_Float) y;
@@ -59,10 +60,18 @@ pl_Obj *plReadJAWObj(char *filename, pl_Mat *m) {
   }
   rewind(jawfile);
   if (fgets(line, 256, jawfile) == NULL) { plObjDelete(obj); fclose(jawfile); return 0; }
+  /* With no vertices there is nothing a face can point at safely. */
+  if (total_points == 0) { obj->NumFaces = 0; fclose(jawfile); return obj; }
   i = 0;
   while (fgets(line, 256, jawfile) != NULL) if (strstr(line, "tri") != NULL) {
-    pl_uInt32 a,b,c;
+    pl_uInt32 a = 0, b = 0, c = 0;
+    if (i >= total_polys) break;
     sscanf(line, "tri %" SCNu32 ", %" SCNu32 ", %" SCNu32, &a, &b, &c);
+    /* Indices come straight from the file; a crafted file can name any value,
+       so fold anything out of range back to the first vertex. */
+    if (a >= total_points) a = 0;
+    if (b >= total_points) b = 0;
+    if (c >= total_points) c = 0;
     obj->Faces[i].Vertices[0] = obj->Vertices + a;
     obj->Faces[i].Vertices[1] = obj->Vertices + c;
     obj->Faces[i].Vertices[2] = obj->Vertices + b;

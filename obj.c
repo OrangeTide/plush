@@ -170,10 +170,10 @@ void plObjCalcNormals(pl_Obj *obj) {
   }
   v = obj->Vertices;
   i = obj->NumVertices;
-  do {
+  while (i--) {
     plNormalizeVector(&v->nx, &v->ny, &v->nz);
     v++;
-  } while (--i);
+  }
   for (i = 0; i < PL_MAX_CHILDREN; i ++)
     if (obj->Children[i]) plObjCalcNormals(obj->Children[i]);
 }

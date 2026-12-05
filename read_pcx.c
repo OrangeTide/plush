@@ -29,7 +29,7 @@ pl_Texture *plReadPCXTex(char *fn, pl_Bool rescale, pl_Bool optimize) {
     if ((1 << t->Width) != x) nx++;
     ny = t->Height;
     if ((1 << t->Height) != y) ny++;
-    newdata = (pl_uChar *) malloc((1<<nx)*(1<<ny));
+    newdata = (pl_uChar *) malloc((size_t)(1<<nx) * (size_t)(1<<ny));
     if (!newdata) {
       free(t);
       free(data);
@@ -107,11 +107,15 @@ static pl_sInt _plReadPCX(char *filename, pl_uInt16 *width, pl_uInt16 *height,
   sy = fgetc(fp); sy |= fgetc(fp)<<8;
   ex = fgetc(fp); ex |= fgetc(fp)<<8;
   ey = fgetc(fp); ey |= fgetc(fp)<<8;
+  /* The window corners come straight from the header. If the far corner is
+     left of or above the near corner the dimensions underflow, so reject that
+     rather than let a zero or wrapped size reach the decode loop. */
+  if (ex < sx || ey < sy) { fclose(fp); return -4; }
   *width = ex - sx + 1;
   *height = ey - sy + 1;
   fseek(fp,128,SEEK_SET);
   if (feof(fp)) { fclose(fp); return -4; }
-  *data = (pl_uChar *) malloc((*width) * (*height));
+  *data = (pl_uChar *) malloc((size_t)(*width) * (size_t)(*height));
   if (!*data) { fclose(fp); return -128; }
   sx = *height;
   data2 = *data;

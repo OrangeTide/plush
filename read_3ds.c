@@ -12,11 +12,15 @@ typedef struct {
     void (*func)(FILE *f, pl_uInt32 p);
 } _pl_3DSChunk;
 
+#define PL_3DS_MAX_DEPTH 64   /* chunk nesting cap, guards against a crafted
+                                 file driving unbounded recursion */
+
 static pl_Obj *obj;
 static pl_Obj *bobj;
 static pl_Obj *lobj;
 static pl_sInt16 currentobj;
 static pl_Mat *_m;
+static int _pl3DSDepth;
 
 static pl_Float _pl3DSReadFloat(FILE *f);
 static pl_uInt32 _pl3DSReadDWord(FILE *f);
@@ -57,6 +61,7 @@ pl_Obj *plRead3DSObj(char *fn, pl_Mat *m) {
   _m = m;
   obj = bobj = lobj = 0;
   currentobj = 0;
+  _pl3DSDepth = 0;
   f = fopen(fn, "rb");
   if (!f) return 0;
   fseek(f, 0, 2);
@@ -128,10 +133,24 @@ static void _pl3DSTriMeshReader(FILE *f, pl_uInt32 p) {
   _pl3DSChunkReader(f, p);
   i = obj->NumFaces;
   face = obj->Faces;
+  /* Vertex indices were stored as placeholders by the face-list reader. A
+     crafted file can name indices past the vertex array, or omit the vertex
+     list entirely; resolve only in-range indices and drop every face when no
+     vertices were read, so nothing dereferences out of bounds. */
+  if (!obj->Vertices || obj->NumVertices == 0) {
+    obj->NumFaces = 0;
+    i = 0;
+  }
   while (i--) {
-    face->Vertices[0] = obj->Vertices + (uintptr_t) face->Vertices[0];
-    face->Vertices[1] = obj->Vertices + (uintptr_t) face->Vertices[1];
-    face->Vertices[2] = obj->Vertices + (uintptr_t) face->Vertices[2];
+    uintptr_t a = (uintptr_t) face->Vertices[0];
+    uintptr_t b = (uintptr_t) face->Vertices[1];
+    uintptr_t c = (uintptr_t) face->Vertices[2];
+    if (a >= obj->NumVertices) a = 0;
+    if (b >= obj->NumVertices) b = 0;
+    if (c >= obj->NumVertices) c = 0;
+    face->Vertices[0] = obj->Vertices + a;
+    face->Vertices[1] = obj->Vertices + b;
+    face->Vertices[2] = obj->Vertices + c;
     face->MappingU[0] = face->Vertices[0]->xformedx;
     face->MappingV[0] = face->Vertices[0]->xformedy;
     face->MappingU[1] = face->Vertices[1]->xformedx;
@@ -156,7 +175,8 @@ static void _pl3DSVertListReader(FILE *f, pl_uInt32 p) {
   (void) p;
   nv = _pl3DSReadWord(f);
   obj->NumVertices = nv;
-  v = obj->Vertices = (pl_Vertex *) calloc(sizeof(pl_Vertex)*nv,1);
+  v = obj->Vertices = (pl_Vertex *) calloc(nv, sizeof(pl_Vertex));
+  if (!v) { obj->NumVertices = 0; return; }
   while (nv--) {
     v->x = _pl3DSReadFloat(f);
     v->y = _pl3DSReadFloat(f);
@@ -173,7 +193,8 @@ static void _pl3DSFaceListReader(FILE *f, pl_uInt32 p) {
 
   nv = _pl3DSReadWord(f);
   obj->NumFaces = nv;
-  face = obj->Faces = (pl_Face *) calloc(sizeof(pl_Face)*nv,1);
+  face = obj->Faces = (pl_Face *) calloc(nv, sizeof(pl_Face));
+  if (!face) { obj->NumFaces = 0; return; }
   while (nv--) {
     c[0] = _pl3DSReadWord(f);
     c[1] = _pl3DSReadWord(f);
@@ -230,11 +251,13 @@ static void _pl3DSChunkReader(FILE *f, pl_uInt32 p) {
   pl_sInt16 n;
   pl_uInt32 pc;
 
+  if (_pl3DSDepth >= PL_3DS_MAX_DEPTH) return;
+  _pl3DSDepth++;
   while (ftell(f) < (int)p) {
     pc = ftell(f);
-    hid = _pl3DSReadWord(f); if (feof(f)) return;
-    hlen = _pl3DSReadDWord(f); if (feof(f)) return;
-    if (hlen == 0) return;
+    hid = _pl3DSReadWord(f); if (feof(f)) break;
+    hlen = _pl3DSReadDWord(f); if (feof(f)) break;
+    if (hlen == 0) break;
     n = _pl3DSFindChunk(hid);
     if (n < 0) fseek(f, pc + hlen, 0);
     else {
@@ -245,5 +268,6 @@ static void _pl3DSChunkReader(FILE *f, pl_uInt32 p) {
     }
     if (ferror(f)) break;
   }
+  _pl3DSDepth--;
 }
 

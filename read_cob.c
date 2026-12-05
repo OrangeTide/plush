@@ -8,6 +8,12 @@ Copyright (c) 1996-2000, Justin Frankel
 #include "plush.h"
 
 #define PL_COB_MAX_LINELENGTH 1024
+#define PL_COB_MAX_FACE_VERTS 16       /* the per-face parse holds 16 pairs */
+#define PL_COB_MAX_ELEMENTS   4000000  /* sanity cap on counts from the file */
+
+/* Clamp an index read from the file into a valid range so a crafted file
+   cannot drive an out-of-bounds access. */
+#define PL_COB_IDX(i, n) (((i) >= 0 && (i) < (n)) ? (i) : 0)
 
 pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   FILE *fp = fopen(fn,"rt");
@@ -45,6 +51,8 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   } while (!feof(fp) && memcmp("World Vertices",temp_string,12));
   if (feof(fp) ||  sscanf(temp_string,"World Vertices %ld",&numVertices) != 1)
     { fclose(fp); return 0; }
+  if (numVertices <= 0 || numVertices > PL_COB_MAX_ELEMENTS)
+    { fclose(fp); return 0; }
 
   rewind(fp);
   do {
@@ -54,6 +62,8 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
       sscanf(temp_string,"Texture Vertices %ld",&numMappingVertices) != 1) {
     fclose(fp); return 0;
   }
+  if (numMappingVertices < 0 || numMappingVertices > PL_COB_MAX_ELEMENTS)
+    { fclose(fp); return 0; }
 
   rewind(fp);
   do {
@@ -62,13 +72,16 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
   if (feof(fp) || sscanf(temp_string,"Faces %ld",&numFaces) != 1) {
     fclose(fp); return 0;
   }
+  if (numFaces <= 0 || numFaces > PL_COB_MAX_ELEMENTS) { fclose(fp); return 0; }
   for (x = numFaces; x; x--) {
     if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp) || feof(fp) ||
-        sscanf(temp_string+4," verts %ld",&i) != 1 || i < 3) {
+        sscanf(temp_string+4," verts %ld",&i) != 1 ||
+        i < 3 || i > PL_COB_MAX_FACE_VERTS) {
       fclose(fp);
       return 0;
     }
     numFaces += i-3;
+    if (numFaces > PL_COB_MAX_ELEMENTS) { fclose(fp); return 0; }
     if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) { fclose(fp); return 0; }
   }
   obj = plObjCreate(numVertices,numFaces);
@@ -123,7 +136,11 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
       if (MappingVertices) free(MappingVertices);
       plObjDelete(obj); fclose(fp); return 0;
     }
-    sscanf(temp_string+4," verts %ld",&i);
+    if (sscanf(temp_string+4," verts %ld",&i) != 1 ||
+        i < 3 || i > PL_COB_MAX_FACE_VERTS) {
+      if (MappingVertices) free(MappingVertices);
+      plObjDelete(obj); fclose(fp); return 0;
+    }
     if (!fgets(temp_string,PL_COB_MAX_LINELENGTH,fp)) {
       if (MappingVertices) free(MappingVertices);
       plObjDelete(obj); fclose(fp); return 0;
@@ -134,10 +151,16 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
         if (MappingVertices) free(MappingVertices);
         plObjDelete(obj); fclose(fp); return 0;
       }
+      p1 = PL_COB_IDX(p1, numVertices);
+      p2 = PL_COB_IDX(p2, numVertices);
+      p3 = PL_COB_IDX(p3, numVertices);
       obj->Faces[x].Vertices[0] = obj->Vertices + p1;
       obj->Faces[x].Vertices[1] = obj->Vertices + p2;
       obj->Faces[x].Vertices[2] = obj->Vertices + p3;
       if (MappingVertices) {
+        m1 = PL_COB_IDX(m1, numMappingVertices);
+        m2 = PL_COB_IDX(m2, numMappingVertices);
+        m3 = PL_COB_IDX(m3, numMappingVertices);
         obj->Faces[x].MappingU[0] = MappingVertices[m1*2];
         obj->Faces[x].MappingV[0] = MappingVertices[m1*2+1];
         obj->Faces[x].MappingU[1] = MappingVertices[m2*2];
@@ -147,7 +170,7 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
       }
       obj->Faces[x].Material = mat;
     } else {
-      long int p[16],m[16];
+      long int p[16] = {0}, m[16] = {0};
       if (feof(fp)) {
         if (MappingVertices) free(MappingVertices);
         plObjDelete(obj); fclose(fp); return 0;
@@ -162,16 +185,23 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat) {
           p+8,m+8,p+9,m+9,p+10,m+10,p+11,m+11,
           p+12,m+12,p+13,m+13,p+14,m+14,p+15,m+15);
       for (i2 = 1; i2 < (i-1); i2 ++) {
-        obj->Faces[x].Vertices[0] = obj->Vertices + p[0];
-        obj->Faces[x].Vertices[1] = obj->Vertices + p[i2+1];
-        obj->Faces[x].Vertices[2] = obj->Vertices + p[i2];
+        long int v0 = PL_COB_IDX(p[0],  numVertices);
+        long int v1 = PL_COB_IDX(p[i2+1], numVertices);
+        long int v2 = PL_COB_IDX(p[i2],  numVertices);
+        if (x >= numFaces) break;
+        obj->Faces[x].Vertices[0] = obj->Vertices + v0;
+        obj->Faces[x].Vertices[1] = obj->Vertices + v1;
+        obj->Faces[x].Vertices[2] = obj->Vertices + v2;
         if (MappingVertices) {
-          obj->Faces[x].MappingU[0] = MappingVertices[m[0]*2];
-          obj->Faces[x].MappingV[0] = MappingVertices[m[0]*2+1];
-          obj->Faces[x].MappingU[1] = MappingVertices[m[i2+1]*2];
-          obj->Faces[x].MappingV[1] = MappingVertices[m[i2+1]*2+1];
-          obj->Faces[x].MappingU[2] = MappingVertices[m[i2]*2];
-          obj->Faces[x].MappingV[2] = MappingVertices[m[i2]*2+1];
+          long int t0 = PL_COB_IDX(m[0],  numMappingVertices);
+          long int t1 = PL_COB_IDX(m[i2+1], numMappingVertices);
+          long int t2 = PL_COB_IDX(m[i2],  numMappingVertices);
+          obj->Faces[x].MappingU[0] = MappingVertices[t0*2];
+          obj->Faces[x].MappingV[0] = MappingVertices[t0*2+1];
+          obj->Faces[x].MappingU[1] = MappingVertices[t1*2];
+          obj->Faces[x].MappingV[1] = MappingVertices[t1*2+1];
+          obj->Faces[x].MappingU[2] = MappingVertices[t2*2];
+          obj->Faces[x].MappingV[2] = MappingVertices[t2*2+1];
         }
         obj->Faces[x].Material = mat;
         x++;
