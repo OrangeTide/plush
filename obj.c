@@ -83,8 +83,8 @@ pl_Obj *plObjCreate(pl_uInt32 nv, pl_uInt32 nf) {
     free(o);
     return 0;
   }
-  memset(o->Vertices,0,sizeof(pl_Vertex)*nv);
-  memset(o->Faces,0,sizeof(pl_Face)*nf);
+  if (nv) memset(o->Vertices,0,sizeof(pl_Vertex)*nv);
+  if (nf) memset(o->Faces,0,sizeof(pl_Face)*nf);
   return o;
 }
 

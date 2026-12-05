@@ -77,18 +77,18 @@ static pl_Float _pl3DSReadFloat(FILE *f) {
 
 static pl_uInt32 _pl3DSReadDWord(FILE *f) {
   pl_uInt32 r;
-  r = fgetc(f);
-  r |= fgetc(f)<<8;
-  r |= fgetc(f)<<16;
-  r |= fgetc(f)<<24;
+  r = (pl_uInt32) fgetc(f);
+  r |= (pl_uInt32) fgetc(f) << 8;
+  r |= (pl_uInt32) fgetc(f) << 16;
+  r |= (pl_uInt32) fgetc(f) << 24;
   return r;
 }
 
 static pl_uInt16 _pl3DSReadWord(FILE *f) {
-  pl_uInt16 r;
-  r = fgetc(f);
-  r |= fgetc(f)<<8;
-  return r;
+  pl_uInt32 r;
+  r = (pl_uInt32) fgetc(f);
+  r |= (pl_uInt32) fgetc(f) << 8;
+  return (pl_uInt16) r;
 }
 
 static void _pl3DSRGBFReader(FILE *f, pl_uInt32 p) {
