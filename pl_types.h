@@ -24,6 +24,11 @@ typedef struct _pl_Texture {
   pl_uInt NumColors;         /* Number of colors used in texture */
 } pl_Texture;
 
+/* Forward declarations so the rasterizer function pointer in the material
+   below can carry a real prototype. The full definitions appear later. */
+struct _pl_Cam;
+struct _pl_Face;
+
 /*
 ** Material type. Create materials with plMatCreate().
 */
@@ -52,7 +57,8 @@ typedef struct _pl_Mat {
   pl_uInt16 *_AddTable;        /* Shading/Translucent/etc table */
   pl_uChar *_ReMapTable;       /* Table to remap colors to palette */
   pl_uChar *_RequestedColors;  /* _ColorsUsed colors, desired colors */
-  void (*_PutFace)();          /* Function that renders the triangle with this
+  void (*_PutFace)(struct _pl_Cam *, struct _pl_Face *);
+                               /* Function that renders the triangle with this
                                   material */
 } pl_Mat;
 
