@@ -67,6 +67,7 @@ II. FEATURES
       .3DS Mesh Reader
       .COB Mesh Reader
       .JAW Mesh Reader
+      .OBJ Mesh Reader (Wavefront, subset)
     Textures
       PCX texture reader with palette optimization and auto-rescaling
       Perspective Correct modes have piecewise linear approximation every
@@ -103,6 +104,7 @@ III. FILES IN THIS ARCHIVE
 	READ_3DS.C		3DS reader
 	READ_COB.C		COB reader
 	READ_JAW.C		JAW reader
+	READ_OBJ.C		Wavefront OBJ reader
 	READ_PCX.C		PCX reader
 	RENDER.C		Render manager
 	SPLINE.C		Spline interpolator
