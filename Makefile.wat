@@ -40,13 +40,13 @@ TESTOBJ  = tests/smoke.obj
 # the same list with the + prefix wlib wants.
 OBJS = cam.obj clip.obj light.obj make.obj mat.obj math.obj obj.obj &
        pf_ptex.obj pf_solid.obj pf_tex.obj pf_trans.obj plush.obj &
-       read_3ds.obj read_cob.obj read_jaw.obj read_pcx.obj render.obj &
-       spline.obj text.obj
+       read_3ds.obj read_cob.obj read_jaw.obj read_obj.obj read_pcx.obj &
+       render.obj spline.obj text.obj
 
 LIBOBJS = +cam.obj +clip.obj +light.obj +make.obj +mat.obj +math.obj &
           +obj.obj +pf_ptex.obj +pf_solid.obj +pf_tex.obj +pf_trans.obj &
           +plush.obj +read_3ds.obj +read_cob.obj +read_jaw.obj &
-          +read_pcx.obj +render.obj +spline.obj +text.obj
+          +read_obj.obj +read_pcx.obj +render.obj +spline.obj +text.obj
 
 .EXTENSIONS:
 .EXTENSIONS: .obj .c

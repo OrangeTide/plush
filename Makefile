@@ -35,11 +35,11 @@ LIB = libplush.a
 # Library sources and objects. Keep OBJ in step with SRC.
 SRC = cam.c clip.c light.c make.c mat.c math.c obj.c \
       pf_ptex.c pf_solid.c pf_tex.c pf_trans.c plush.c \
-      read_3ds.c read_cob.c read_jaw.c read_pcx.c render.c \
+      read_3ds.c read_cob.c read_jaw.c read_obj.c read_pcx.c render.c \
       spline.c text.c
 OBJ = cam.o clip.o light.o make.o mat.o math.o obj.o \
       pf_ptex.o pf_solid.o pf_tex.o pf_trans.o plush.o \
-      read_3ds.o read_cob.o read_jaw.o read_pcx.o render.o \
+      read_3ds.o read_cob.o read_jaw.o read_obj.o read_pcx.o render.o \
       spline.o text.o
 
 # Public headers that get installed.

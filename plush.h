@@ -524,6 +524,21 @@ pl_Obj *plReadCOBObj(char *fn, pl_Mat *mat);
 pl_Obj *plReadJAWObj(char *fn, pl_Mat *m);
 
 /*
+  plReadOBJObj() reads a Wavefront .OBJ object.
+  Parameters:
+    fn: filename of object to read
+    m: material to assign it
+  Returns:
+    pointer to object
+  Notes:
+    A subset of the format is supported: vertices (v) and faces (f). Faces may
+      reference vertices as v, v/vt, v/vt/vn, or v//vn; only the vertex index
+      is used. Polygons are fan triangulated. Texture and normal coordinates,
+      groups, and other record types are ignored.
+*/
+pl_Obj *plReadOBJObj(char *fn, pl_Mat *m);
+
+/*
   plReadPCXTex() reads a 8bpp PCX texture
   Parameters:
     fn: filename of texture to read
