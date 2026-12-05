@@ -18,6 +18,10 @@ jobs:
   portable:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    # macOS runners are not available to this repository, so that leg must not
+    # fail the overall run. The arm64/LP64 configuration is also covered by the
+    # Linux aarch64 leg, which stays required.
+    continue-on-error: ${{ matrix.os == 'macos-14' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
