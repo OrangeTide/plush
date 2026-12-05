@@ -71,9 +71,12 @@ int main(void) {
              z = obj->Vertices[i].z;
     if (!isfinite(x) || !isfinite(y) || !isfinite(z))
       return fail("non-finite vertex coordinate");
-    if (x < minx) minx = x; if (x > maxx) maxx = x;
-    if (y < miny) miny = y; if (y > maxy) maxy = y;
-    if (z < minz) minz = z; if (z > maxz) maxz = z;
+    if (x < minx) minx = x;
+    if (x > maxx) maxx = x;
+    if (y < miny) miny = y;
+    if (y > maxy) maxy = y;
+    if (z < minz) minz = z;
+    if (z > maxz) maxz = z;
   }
   extent = maxx - minx;
   e = maxy - miny; if (e > extent) extent = e;
