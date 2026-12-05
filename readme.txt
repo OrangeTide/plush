@@ -119,7 +119,8 @@ III. FILES IN THIS ARCHIVE
 	tests/smoke.c		Headless render smoke test
 	tests/readers.c		3DS/PCX reader round-trip test
 	tests/loaders.c		Loader test for every asset format
-	tests/models/		Public-domain fixtures for the loader test
+	tests/golden.c		Cross-architecture render checksum test
+	tests/models/		Public-domain fixtures for the tests
 	PORTING.md		Portability assumptions and notes
 	LICENSE.TXT		Licensing info
 	README.TXT		This file

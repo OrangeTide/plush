@@ -49,7 +49,8 @@ HEADERS = plush.h pl_conf.h pl_defs.h pl_types.h
 SMOKE_BIN   = tests/smoke
 READERS_BIN = tests/readers
 LOADERS_BIN = tests/loaders
-TEST_BINS   = $(SMOKE_BIN) $(READERS_BIN) $(LOADERS_BIN)
+GOLDEN_BIN  = tests/golden
+TEST_BINS   = $(SMOKE_BIN) $(READERS_BIN) $(LOADERS_BIN) $(GOLDEN_BIN)
 
 .SUFFIXES:
 .SUFFIXES: .c .o
@@ -68,6 +69,7 @@ test check: $(TEST_BINS)
 	$(RUNNER) ./$(SMOKE_BIN)
 	$(RUNNER) ./$(READERS_BIN)
 	$(RUNNER) ./$(LOADERS_BIN)
+	$(RUNNER) ./$(GOLDEN_BIN)
 
 $(SMOKE_BIN): tests/smoke.c $(LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I. tests/smoke.c -o $(SMOKE_BIN) \
@@ -79,6 +81,10 @@ $(READERS_BIN): tests/readers.c $(LIB)
 
 $(LOADERS_BIN): tests/loaders.c $(LIB)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -I. tests/loaders.c -o $(LOADERS_BIN) \
+	    $(LDFLAGS) $(LIB) $(LDLIBS)
+
+$(GOLDEN_BIN): tests/golden.c $(LIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -I. tests/golden.c -o $(GOLDEN_BIN) \
 	    $(LDFLAGS) $(LIB) $(LDLIBS)
 
 # Install the static library and public headers under PREFIX.

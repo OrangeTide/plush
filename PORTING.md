@@ -90,6 +90,32 @@ segmented model (real-mode DOS, for example) does not build, because
 cannot live in a single 16-bit segment. The Open Watcom makefile therefore
 targets the 32-bit flat DOS/4G model, not 16-bit DOS.
 
+## Render reproducibility
+
+`tests/golden.c` renders a fixed set of scenes and compares a hash of the whole
+8bpp framebuffer against a compiled-in golden value, so a change in the
+rendered image is caught bit for bit. The same golden is expected to hold on
+every architecture.
+
+For that to be possible the test scenes avoid the host math library as far as
+practical. The geometry is an explicit box (no `sin`/`cos`), it is posed with a
+precomputed rotation matrix rather than a runtime rotation, and the camera has
+no rotation. What remains is `sqrt` (correctly rounded on every IEEE platform)
+and one `tan` for the field of view, whose effect is a sub-pixel global scale.
+The flat, Gouraud, and affine-texture scenes hash identically on x86-64,
+x86-32 (x87), and big-endian m68k.
+
+One path is deliberately left out of the golden: **perspective-correct texture
+mapping** (`Material.PerspectiveCorrect > 0`). It divides by z per pixel, and
+that division is evaluated in 80-bit extended precision on x87 (the default for
+a plain `-m32` build) but in single precision on SSE, ARM, and m68k. The
+quantized texture lookups therefore differ between an x87 build and the others,
+so a single golden cannot cover it. x86-64 and m68k do agree, since both use
+single precision. This affects only the perspective-correct rasterizer; the
+affine texture path does no per-pixel division and is stable. If you need
+bit-identical perspective texturing between 32-bit x86 and other targets, build
+the 32-bit x86 code with `-mfpmath=sse -msse2` so it uses single precision too.
+
 ## Verifying a new port
 
 Build and run the test suite:
@@ -100,8 +126,11 @@ Build and run the test suite:
 `tests/readers.c` loads the bundled 3DS model and PCX texture, checks the
 parsed geometry, confirms the decoded vertex coordinates are finite and in a
 sane range (which catches a byte-order mistake in float decoding), then frames
-a camera on the model and renders it. Matching pixel counts across a
-little-endian and a big-endian run are good evidence that a port is clean.
+a camera on the model and renders it. `tests/loaders.c` loads a public-domain
+unit cube in every geometry format plus a PCX and renders each.
+`tests/golden.c` checks the framebuffer hash against the goldens described
+above. Matching results across a little-endian and a big-endian run are good
+evidence that a port is clean.
 
 To cross-build and run under an emulator, point the toolchain variables at the
 cross tools and set `RUNNER` to the emulator, for example:
