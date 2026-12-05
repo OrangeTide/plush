@@ -118,6 +118,8 @@ III. FILES IN THIS ARCHIVE
 	Makefile.wat		Open Watcom makefile (DOS/32, wmake)
 	tests/smoke.c		Headless render smoke test
 	tests/readers.c		3DS/PCX reader round-trip test
+	tests/loaders.c		Loader test for every asset format
+	tests/models/		Public-domain fixtures for the loader test
 	PORTING.md		Portability assumptions and notes
 	LICENSE.TXT		Licensing info
 	README.TXT		This file
